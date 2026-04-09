@@ -1,0 +1,12 @@
+.git
+.pytest_cache
+__pycache__
+*.pyc
+.venv
+venv
+grafana
+notebooks
+tests
+scripts
+.env
+# Do not add `*.md` here: Dockerfile COPY README.md and pyproject `readme` need it in the build context.

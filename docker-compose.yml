@@ -1,0 +1,90 @@
+services:
+  mock-a:
+    build: .
+    command: ["uvicorn", "app.mock_provider.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      SUPPORTED_MODELS: mock-a-alpha,shared-demo
+      PROVIDER_LABEL: mock-a
+      ARTIFICIAL_LATENCY_MS: "40"
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  mock-b:
+    build: .
+    command: ["uvicorn", "app.mock_provider.main:app", "--host", "0.0.0.0", "--port", "8002"]
+    environment:
+      SUPPORTED_MODELS: mock-b-beta,shared-demo
+      PROVIDER_LABEL: mock-b
+      ARTIFICIAL_LATENCY_MS: "20"
+    ports:
+      - "8002:8002"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.96.0
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "8889:8889"
+
+  balancer:
+    build: .
+    command: ["uvicorn", "app.balancer.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      ROUTES_CONFIG_PATH: /app/config/routes.yaml
+      OTLP_ENDPOINT: otel-collector:4317
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      TELEMETRY_OTLP: "true"
+    volumes:
+      # Актуальный routes.yaml с хоста (без пересборки образа)
+      - ./config:/app/config:ro
+    ports:
+      - "8080:8000"
+    depends_on:
+      - mock-a
+      - mock-b
+      - otel-collector
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - otel-collector
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus

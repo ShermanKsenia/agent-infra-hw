@@ -1,0 +1,28 @@
+routes:
+  mock-a-alpha:
+    - name: mock-a
+      base_url: http://mock-a:8001/v1
+      weight: 1
+  mock-b-beta:
+    - name: mock-b
+      base_url: http://mock-b:8002/v1
+      weight: 1
+  shared-demo:
+    - name: mock-a
+      base_url: http://mock-a:8001/v1
+      weight: 2
+    - name: mock-b
+      base_url: http://mock-b:8002/v1
+      weight: 1
+  # Короткое имя (смоук-скрипт, клиенты без префикса провайдера)
+  gpt-4o-mini:
+    - name: openai
+      base_url: https://openrouter.ai/api/v1
+      weight: 1
+      use_openai_auth: true
+  # Полный id модели (например OpenRouter: openai/gpt-4o-mini)
+  openai/gpt-4o-mini:
+    - name: openai
+      base_url: https://openrouter.ai/api/v1
+      weight: 1
+      use_openai_auth: true
