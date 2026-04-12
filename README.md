@@ -16,6 +16,20 @@
 
 ---
 
+## Документация
+
+Подробности по проекту собраны в каталоге [`docs/`](docs/):
+
+- [Архитектура](docs/architecture.md) — компоненты, OTLP/Prometheus/Grafana, Mermaid-диаграммы запросов
+- [API](docs/api.md) — эндпоинты балансировщика и моков, коды ответов, фактический upstream для внешнего маршрута
+- [Развёртывание](docs/deployment.md) — порты, health-check, обновление `routes.yaml`, секреты
+- [Отчёт о тестировании](docs/testing-report.md) — уровни тестов, команды воспроизведения
+- [Балансировка](docs/load-balancing.md) — smooth weighted round-robin и заметки по метрикам
+
+**Интерактивная спецификация (Swagger UI):** после `docker compose up` откройте у балансировщика `http://localhost:8080/docs` (и `http://localhost:8080/openapi.json`); у мок-провайдеров — `http://localhost:8001/docs` и `http://localhost:8002/docs` (у каждого сервиса также есть `/openapi.json`).
+
+---
+
 ## Реализация
 
 ### Стек
