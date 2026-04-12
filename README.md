@@ -42,7 +42,7 @@
 ### Запуск в Docker
 
 ```bash
-cp .env.example .env   # по желанию; задайте OPENAI_API_KEY для маршрута к настоящему OpenAI
+cp .env.example .env   # по желанию; задайте OPENAI_API_KEY — ключ API OpenRouter для внешнего маршрута (см. routes.yaml)
 docker compose up --build
 ```
 
@@ -61,7 +61,10 @@ pytest tests/
 
 ### Скрипт проверки (при запущенном Compose)
 
+Скрипт запускается на хосте и требует установленных зависимостей проекта (`httpx` и др.):
+
 ```bash
+pip install -e .
 export BALANCER_BASE_URL=http://localhost:8080
 python scripts/smoke_balancer.py
 ```
@@ -70,4 +73,4 @@ python scripts/smoke_balancer.py
 
 ### Переменные окружения
 
-См. [`.env.example`](.env.example). Важно: **`OPENAI_API_KEY`** нужен для маршрута `gpt-4o-mini` в `routes.yaml` (не обязателен, если используете только моки).
+См. [`.env.example`](.env.example). Важно: для маршрутов к **OpenRouter** (`gpt-4o-mini`, `openai/gpt-4o-mini` в `routes.yaml`) в переменной **`OPENAI_API_KEY`** задаётся ключ с [openrouter.ai](https://openrouter.ai/) (в Compose он уходит в балансировщик как `Authorization: Bearer …`). Не обязателен, если используете только моки.
